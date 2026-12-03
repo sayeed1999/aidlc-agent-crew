@@ -58,8 +58,11 @@ flowchart TD
   dev -.-> docker_deploy
   qa -.-> e2e_test
 ```
-- `flow` and `handoff-report` belong to every working agent, so they are not drawn.
-- The architect runs twice: `design` after the PRD, and `ship-check` after QA passes.
+
+**Projects built with this crew:**
+
+- [Smart Shop Assistant](https://sayeed1999.github.io/smart-shop-assistant/) | Stage: Prototype
+- [MFS-Next: Next Generation MFS apps](https://sayeed1999.github.io/MFS-Next/) | Stage: Prototype
 
 ## Quick Start Guide
 
