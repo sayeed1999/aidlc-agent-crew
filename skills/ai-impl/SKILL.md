@@ -21,7 +21,7 @@ Examples use the default stack (FastAPI). If `docs/architecture.md` names anothe
 - MCP in the task: build `mcp-client/` or `mcp-server/` per `skills/stack-defaults`, MCP. They import nothing from `ai/`, `internal/`, or the service.
 
 ### 3. Build in this order
-- Provider client: one place for the API key, model name, embeddings client (if RAG), timeout, and retry logic.
+- Provider client: one place for the API key, base URL, model name, embeddings client (if RAG), timeout, and retry logic. Env vars, SDK, and timeouts per provider: `skills/stack-defaults`, AI provider and model, Calling the provider.
 - Retriever (when RAG is used): document loader, chunking, embeddings generator, and vector search over the project database table.
 - Tool definitions: one function per tool listed in `contracts/ai.md`. The LLM chooses the tool. Each function returns structured data, not free text.
 - Prompt templates: system prompt and tool descriptions exactly as `contracts/ai.md` specifies. Inject `{context}` for RAG. Inject `{schema}` only when `contracts/ai.md` has a Query generation section.
@@ -90,6 +90,7 @@ Examples use the default stack (FastAPI). If `docs/architecture.md` names anothe
 - The AI contract or the task spec is wrong or incomplete: send a handoff to architect.
 - A table or column your tool needs is missing or wrong in `docs/schema.md`: send a handoff to database-engineer.
 - No provider key in `.env` and the task needs a live check: raise an `env` blocker.
+- Ollama: the server at `LLM_BASE_URL` does not answer, or `ollama list` does not show the model, and the task needs a live check: raise an `env` blocker with `docker compose up -d ollama ollama-pull`.
 - If it stops you, set the task `blocked` (`skills/flow`, Blockers).
 
 ## Done checklist

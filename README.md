@@ -33,6 +33,7 @@ flowchart TD
     ai_impl["ai-impl"]
     docker_deploy["docker-deploy"]
     e2e_test["e2e-test"]
+    smoke_test["smoke-test"]
   end
   orch --> po
   orch --> ux
@@ -57,6 +58,7 @@ flowchart TD
   ai -.-> ai_impl
   dev -.-> docker_deploy
   qa -.-> e2e_test
+  qa -.-> smoke_test
 ```
 
 **Projects built with this crew:**
@@ -164,7 +166,7 @@ flowchart LR
 - Writes: `docker-compose.yml`, first `Dockerfile`s, root `.env.example` (Compose task); `docs/deploy.md` (Deploy task)
 ### qa-tester
 - Reads: PRD, finished tasks, `docs/schema.md` seed facts, the running app (started with `docker compose`)
-- Writes: `tests/e2e/`, `docs/test-report.md` (prototype: report only, no test files)
+- Writes: `docs/smoke-test.md` (every target: actor, steps, expected result per core journey), `tests/e2e/`, `docs/test-report.md` (prototype: smoke test and report only, no test files)
 ### architect (ship-check)
 - Reads: `docs/test-report.md`
 - Writes: `docs/ship-report.md` (`SHIP` or `BLOCK`)
@@ -186,6 +188,7 @@ docs/
   schema.md               tables, keys, indexes, seed facts
   architecture.md
   deploy.md
+  smoke-test.md           manual smoke test of the core journeys, any environment
   test-report.md
   ship-report.md
   flow.md

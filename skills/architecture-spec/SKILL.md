@@ -47,7 +47,7 @@ Engineers read only `docs/architecture.md`, so copy into it everything they need
 - Mobile:
 - Database:
 - Auth:
-- AI provider: <name and model, or none>
+- AI provider: <name and model, or none> - confirmed by the user: <answer>
 - AI runtime: <direct | langgraph | langgraph+langchain, or none> - <R-IDs if not direct>
 - Containers and hosting:
 

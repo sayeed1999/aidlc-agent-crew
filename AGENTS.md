@@ -41,7 +41,7 @@ Rules for every agent. Read this first, then your agent file, then your skills.
 - Docker and deploy: `docker-compose.yml`, root `.env.example`, `Caddyfile`, `docs/deploy.md`, and `.dockerignore` (per service root, or one at the repo root when several services share `internal/`) (devops-engineer)
 - `Dockerfile` inside each service root: devops-engineer writes it in the `Compose` task. After that, the owner of that service root edits it for its own tasks (system packages, build steps).
 - Env vars: each service reads its own `<root>/.env`. The owner of the root adds new variables to that root's `.env.example`. Nobody edits `docker-compose.yml` for a variable.
-- Tests: `tests/e2e/`, `docs/test-plan/TP-NN.md`, `docs/test-report.md` (qa-tester)
+- Tests: `tests/e2e/`, `docs/test-plan/TP-NN.md`, `docs/smoke-test.md`, `docs/test-report.md` (qa-tester)
 - Ship verdict: `docs/ship-report.md` (architect)
 - Handoffs: `handoffs/H-NNN.md` (any agent writes, the recipient resolves)
 - Flow state: `docs/flow.md` (orchestrator)
@@ -81,6 +81,7 @@ Rules for every agent. Read this first, then your agent file, then your skills.
 - Stage `MVP` builds target `mvp`, or `prototype` if the user wants a demo. Stage `PROD` builds `production`.
 - Target `prototype`: write no tests. No unit, API, or end-to-end test files, and no test tools in any manifest.
 - Target `prototype`: skip every test step and test command. Lint, types, build, and start checks still run.
+- Target `prototype`: qa-tester still writes `docs/test-plan/TP-NN.md` and `docs/smoke-test.md`. They are documents, not test code.
 ### Lane
 - `backend`, `web`, `mobile`, or `infra`: the files a task may write (`skills/task-breakdown`, Lanes).
 ### Task status

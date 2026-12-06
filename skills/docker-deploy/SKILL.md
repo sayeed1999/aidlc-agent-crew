@@ -43,6 +43,15 @@ Two tasks use this skill:
   - Command: migrate, then seed, then serve, using the section 4 commands. Example (`fastapi`): `sh -c "alembic upgrade head && python -m seed && uvicorn main:app --host 0.0.0.0 --port 8000"`. `go`: `sh -c "./api migrate && ./api seed && ./api serve"`.
   - Several services: only the service named in section 11 as the migration owner migrates and seeds. The others `depends_on` it healthy.
   - `SEED_MODE`: `demo` for prototype, `reference` for `mvp` and `production`.
+- `ollama` (only when `docs/architecture.md` names Ollama as the AI provider):
+  - Image `ollama/ollama:<pinned>`. Named volume `ollama` at `/root/.ollama`. No published port: Ollama has no auth.
+  - Healthcheck: `ollama list`.
+  - Environment: `OLLAMA_CONTEXT_LENGTH=8192` (the default cuts long prompts), `OLLAMA_KEEP_ALIVE=24h` (keeps the model loaded; reloading takes seconds per request).
+  - GPU on a Linux host with an NVIDIA GPU: `deploy.resources.reservations.devices` with `capabilities: [gpu]`. Write it commented out in `prototype`, with a note.
+  - `ollama-pull`: same image, `OLLAMA_HOST=http://ollama:11434`, entrypoint `sh -c "ollama pull <LLM_MODEL> && ollama pull <EMBEDDING_MODEL>"` (embedding only for `rag`), `depends_on` ollama healthy, `restart: "no"`.
+  - `api`: `depends_on` `ollama-pull` with `condition: service_completed_successfully`. Compose `environment:` `LLM_BASE_URL=${LLM_BASE_URL:-http://ollama:11434/v1}`, so the root `.env` can override it (compose `environment:` wins over `env_file`). `extra_hosts: ["host.docker.internal:host-gateway"]`.
+  - The first `docker compose up` downloads the model (about 5 GB for a 7B model). Later runs reuse the `ollama` volume.
+  - macOS: Docker has no GPU access, so the container runs on CPU. Note in `docs/deploy.md` (or the root `README.md` run notes for `prototype`): for faster replies, run Ollama natively with `OLLAMA_CONTEXT_LENGTH=8192`, pull the model there, and set `LLM_BASE_URL=http://host.docker.internal:11434/v1` in the root `.env`.
 - `web`: build the web root with the build arg, `depends_on` api healthy.
 - `caddy` (Deploy task, own server only): ports 80 and 443, `Caddyfile` sends the domain to `web` and `/api/*` to `api`, a volume for certificates.
 - `restart: unless-stopped` on every service.
@@ -74,11 +83,11 @@ Two tasks use this skill:
 ## MUST
 - Use only the ports, env vars, and commands in `docs/architecture.md`.
 - Pin every image tag to a version.
-- Run every container as non-root.
+- Run every container we build as non-root. Third-party images (`postgres`, `ollama`) run as their image's default user.
 
 ## NEVER
 - Deploy, log in to a cloud account, or spend money. Write the steps. The user runs them.
 - Put secrets in a Dockerfile, in compose, or in an image.
-- Publish the db port to the internet. Local dev may bind it to `127.0.0.1` only.
+- Publish the db or `ollama` port to the internet. Local dev may bind it to `127.0.0.1` only.
 - Use the `latest` tag.
 - Set `SEED_MODE=demo` in a production example.

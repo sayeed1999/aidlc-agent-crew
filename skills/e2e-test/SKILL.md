@@ -29,6 +29,8 @@ description: How to pick end-to-end journeys, write minimal Playwright tests, ru
 - Header comment in each file: `R-IDs: R-01, R-02` and `Journey: J-01` (or `-`).
 - Steps are user actions, then checks on visible results. API-only: requests, then checks on responses.
 - Use the real running app. No mocks.
+- AI journeys with Ollama as the provider: set the test timeout to 180 seconds. A local model on CPU answers in 10 to 60 seconds.
+- AI answers vary. Check the shape and the tool result (a product name from the seed, a number), not exact wording.
 - Fresh test data per run (unique emails). Clean up if it is easy.
 - Prototype: read facts from the Seed facts in `docs/schema.md`. Never assume seed rows that are not listed there.
 - Mobile screens: Playwright cannot run them. Write a short manual checklist in the report for the user. Test the mobile flows' API calls instead.
@@ -36,7 +38,7 @@ description: How to pick end-to-end journeys, write minimal Playwright tests, ru
 ### 3. Run
 - Start the stack: `docker compose up --build -d`. Wait until every service is healthy.
 - `mvp` and `production`: run `pnpm exec playwright test` in `tests/e2e/`. Run all tests, including earlier ones.
-- `prototype`: run each check chosen in step 1 once by hand against the running stack (`curl` for pages and APIs). List what you could not check under Manual checks for the user.
+- `prototype`: run each check chosen in step 1 once by hand against the running stack (`curl` for pages and APIs). Run the smoke test per `skills/smoke-test`, step 3. List what you could not check under Manual checks for the user.
 - A failed test runs once more. Record both results. A pass on the second run counts as PASS and is marked `flaky`.
 - Stop the stack: `docker compose down`.
 - If the stack does not start, that is a FAIL. Send a handoff to devops-engineer.
@@ -64,6 +66,7 @@ description: How to pick end-to-end journeys, write minimal Playwright tests, ru
 ```
 # Test Report
 - Test plan: TP-NNN
+- Smoke test: docs/smoke-test.md (SM-01 to SM-NN) | skipped: <reason>
 - Verdict: PASS | FAIL
 - Stage: MVP | PROD
 - Date: <date>

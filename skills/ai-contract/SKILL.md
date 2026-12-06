@@ -65,8 +65,8 @@ Output: `contracts/ai.md`. Used by the architect.
 ## Format: header
 ```
 # AI Contract
-- Provider: <from architecture, e.g. OpenAI, Anthropic, Google>
-- Model: <from architecture, e.g. gpt-4o, claude-sonnet-4-20250514>
+- Provider: <from architecture, e.g. Ollama, OpenAI, Anthropic, Google>
+- Model: <from architecture, e.g. qwen2.5:7b, claude-haiku-5-5>
 - Runtime: <direct | langgraph | langgraph+langchain> - <R-IDs and reason, or "default">
 - Backend module: <ai folder path, e.g. api/ai/>
 - MCP: <none | client: server name, URL env var, tools used | server: tools exposed, R-IDs>
@@ -116,7 +116,7 @@ Output: `contracts/ai.md`. Used by the architect.
 - R-IDs: R-03
 - Document source: <e.g. docs/faq/, knowledge_articles table, or uploaded files>
 - Chunking: <e.g. 500 characters, 50 character overlap>
-- Embedding: <provider and model, e.g. text-embedding-3-small, or none if FTS>
+- Embedding: <provider and model, e.g. Ollama nomic-embed-text, text-embedding-3-small, or none if FTS>
 - Storage: <pgvector in PostgreSQL | sqlite-vec | FTS5 in SQLite>
 - Top K: <e.g. 3 chunks>
 - Grounding: <exact rule, e.g. answer strictly from retrieved context; state "I do not have enough information" if missing; cite document title>

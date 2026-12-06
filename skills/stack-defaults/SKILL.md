@@ -338,7 +338,7 @@ Pick the smallest runtime that meets the stories. Record it and its R-IDs in `do
 - Chat history (stateless or a sliding window) does not need a framework.
 - Spreadsheets: import them into the database in the seed or an ingest command, then use `tool-call`. Read the file directly only when it changes between requests.
 - Documents: parse with a plain library (`pypdf`, `python-docx`, `openpyxl`). No LangChain.
-- Packages: Python `openai`, `anthropic`, or `google-genai`; Go `github.com/openai/openai-go` or `github.com/anthropics/anthropic-sdk-go`.
+- Packages: Python `openai`, `anthropic`, or `google-genai`; Go `github.com/openai/openai-go` or `github.com/anthropics/anthropic-sdk-go`. Ollama and vLLM use the `openai` package (AI provider and model, Calling the provider).
 
 ### `langgraph`
 Use it only when an approved story needs one of these. Name the R-ID.
@@ -354,8 +354,44 @@ Use it only when an approved story needs one of these. Name the R-ID.
 ### `langgraph+langchain`
 - `langgraph`, plus LangChain components the workflow needs and would otherwise rebuild.
 - Fits: loaders for many document formats, text splitters, vector store retrievers, swapping providers behind one model interface, structured output parsing across providers.
-- Packages: `langchain-core`, `langchain-text-splitters`, `langchain-<provider>` (`langchain-openai`, `langchain-anthropic`), and `langchain-community` only for a named loader or store.
+- Packages: `langchain-core`, `langchain-text-splitters`, `langchain-<provider>` (`langchain-openai`, `langchain-anthropic`, `langchain-ollama`), and `langchain-community` only for a named loader or store.
 - Never add LangChain only to call one model.
+
+## AI provider and model (only when a requirement needs AI)
+The architect offers these options. The user picks one (`agents/architect.agent.md`, Design step 4). Never pick it for them.
+
+### Options by target
+- `prototype`
+  - Ollama on the developer's machine (recommended when the machine has 8 GB of free RAM, data must not leave it, or there is no API budget).
+  - Hosted API (recommended when no machine can run a 7B model, or answers need strong reasoning).
+- `mvp`
+  - Hosted API (recommended): pay per use, no GPU to run, scales on its own.
+  - Ollama on the user's own server (recommended only when user data must not leave the user's servers). Needs the hosting answer "your own server" and a GPU with 8 GB of VRAM. On CPU only, replies take 10 to 60 seconds. Fine for a few internal users.
+- `production`
+  - Hosted API (recommended): uptime terms, rate limits, and scaling come with it.
+  - Self-hosted with vLLM on GPU servers (offer only when data must not leave the user's servers). Serves many users at once through an OpenAI-compatible API.
+  - Ollama is not a `production` option: it serves few requests at once, has no auth, and has no uptime terms. Exception: an internal tool with under 20 users and a data-residency R-ID. Name the R-ID.
+
+### Ollama models
+- Use only models with tool support in the Ollama library.
+- `qwen2.5:7b`: default. Good tool calling and JSON. About 5 GB. Fits `tool-call`, `rag`, `text-only`.
+- `llama3.1:8b`: alternative with tool calling. About 5 GB.
+- `qwen2.5:3b`: machines with under 8 GB free RAM. Weaker tool choice. `prototype` only.
+- Embeddings (`rag`): `nomic-embed-text`.
+
+### Hosted API models
+- Small fast tier for `tool-call` and `text-only`: Anthropic `claude-haiku-5-5`, or the OpenAI or Google small model.
+- Mid tier when a story needs long documents or harder reasoning: Anthropic `claude-sonnet-5-5`, or the OpenAI or Google equivalent.
+- Embeddings (`rag`): the provider's embedding model. Anthropic has none. Pair it with OpenAI, Google, or Ollama `nomic-embed-text`.
+
+### Calling the provider
+- Env vars in the backend root `.env.example`: `LLM_PROVIDER`, `LLM_MODEL`, `LLM_BASE_URL` (Ollama and vLLM only), `LLM_API_KEY` (hosted only), `EMBEDDING_MODEL` (`rag` only).
+- Ollama and vLLM, runtime `direct`: the `openai` SDK (Python) or `github.com/openai/openai-go` (Go) with `base_url` set to `LLM_BASE_URL` (`http://ollama:11434/v1` in compose) and any non-empty key. Switching to OpenAI later changes only env.
+- Ollama, runtime `langgraph+langchain`: `langchain-ollama`.
+- Timeout: 30 seconds for hosted APIs, 120 seconds for Ollama. Retry limit: 2.
+- Temperature: 0.2 or lower for `tool-call` and `rag`. Small local models pick wrong tools at higher values.
+- Ollama context: its default context window is small and cuts long prompts without an error. Set `OLLAMA_CONTEXT_LENGTH=8192` on the Ollama server (compose or native).
+- Ollama in compose: `skills/docker-deploy`, step 5.
 
 ## AI features (every runtime)
 - Call the AI provider from the backend only. Never from web or mobile.
@@ -365,7 +401,7 @@ Use it only when an approved story needs one of these. Name the R-ID.
 - Document ingestion and vector indexing: run via a CLI script or on startup. Never ingest bulk documents inside a live chat request handler.
 - Provider errors use the contract error format.
 - Never log prompts or responses that can hold PII.
-- The architect asks the user which provider and model (`skills/architecture-spec`).
+- The architect asks the user which provider and model, with at least 2 options (AI provider and model).
 
 ## Commands
 ### `django` (run in `api/`)

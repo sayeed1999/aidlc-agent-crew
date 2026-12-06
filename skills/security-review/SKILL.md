@@ -44,6 +44,8 @@ Run only after `docs/test-report.md` says PASS. Output: `docs/ship-report.md`.
 - (H) The AI key and calls are in the backend only.
 - (H) No prompts or responses with PII are logged.
 - (M) The AI call has a timeout and a retry limit.
+- (H) The AI provider and model match the user-confirmed choice in `docs/architecture.md`.
+- (H) Ollama or vLLM (if used): its port is not published to the internet.
 
 ### Logging
 - (M) Logs are structured and include `request_id`.
@@ -71,6 +73,7 @@ Run only after `docs/test-report.md` says PASS. Output: `docs/ship-report.md`.
 - (M) The README explains how to run locally and in production.
 - (H) Every task for an approved requirement is `done` in `docs/tasks.md`.
 - (H) `docs/test-report.md` verdict is PASS.
+- (M) `docs/smoke-test.md` covers every key journey, names an actor per case, and uses no real data or real passwords.
 
 ## Format
 ```
