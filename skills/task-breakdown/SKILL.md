@@ -38,6 +38,8 @@ T-IDs follow this order. The orchestrator runs the lowest ready T-ID, so the ord
 - Backend endpoint that calls AI: one backend-engineer task. It depends on the ai-engineer task that exports the callable.
 - Requirement with no API: frontend task only. Requirement with no UI: backend task only.
 - Web and mobile are separate frontend tasks.
+- Set every task's Lane (Lanes below). A task that writes in two lanes: split it.
+- Depends on lists only tasks whose output this task uses. The lane already orders tasks that share files.
 
 ### 4. Size every task
 - One owner, one session.
@@ -61,18 +63,35 @@ T-IDs follow this order. The orchestrator runs the lowest ready T-ID, so the ord
 - Every tool in `contracts/ai.md` is in exactly one ai-engineer task.
 - Every screen in `design/` is in exactly one frontend task.
 - Every entity in `docs/architecture.md` section 5 is in exactly one database-engineer task.
+- Every task has a Lane, and every path under Build lies inside it.
+
+## Lanes
+A lane is a set of files. Tasks in the same lane may touch the same files, so they run one at a time. Tasks in different lanes run in parallel.
+- `backend`: every backend service root, `internal/`, the data layer, `ai/`, `external-services/`, `mcp-client/`, `mcp-server/`, their manifests, and the lock files. Tasks of database-engineer, backend-engineer, and ai-engineer.
+- `web`: `web/`. Tasks of frontend-engineer.
+- `mobile`: `mobile/`. Tasks of frontend-engineer.
+- `infra`: `docker-compose.yml`, root `.env.example`, `Caddyfile`, `docs/deploy.md`, and the first `Dockerfile` in every root. Tasks of devops-engineer.
+
+### Running lanes
+These rules hold for anyone who starts agents in parallel: the orchestrator, or the architect in Build mode.
+- At most one task per lane at a time. Tasks in different lanes start together.
+- An `infra` task, or a task with no Lane, runs alone. Start it only when no other agent is running, and start nothing beside it.
+- At most 4 agents at once.
+- A client that cannot run agents in parallel runs one task at a time.
 
 ## Format: index `docs/tasks.md`
 ```
 # Tasks
-- T-01 Foundation + schema and seed | database-engineer | Depends on: - | todo
-- T-02 Foundation + core | backend-engineer | Depends on: T-01 | todo
-- T-03 Foundation + web | frontend-engineer | Depends on: - | todo
-- T-04 Compose | devops-engineer | Depends on: T-01, T-02, T-03 | todo
-- T-05 Products API | backend-engineer | Depends on: T-02 | todo
-- T-06 Products screens (web) | frontend-engineer | Depends on: T-03 | todo
-- T-07 Deploy | devops-engineer | Depends on: T-01, T-02, T-03, T-04, T-05, T-06 | todo
+- T-01 Foundation + schema and seed | database-engineer | Lane: backend | Depends on: - | todo
+- T-02 Foundation + core | backend-engineer | Lane: backend | Depends on: T-01 | todo
+- T-03 Foundation + web | frontend-engineer | Lane: web | Depends on: - | todo
+- T-04 Compose | devops-engineer | Lane: infra | Depends on: T-01, T-02, T-03 | todo
+- T-05 Products API | backend-engineer | Lane: backend | Depends on: T-02 | todo
+- T-06 Products screens (web) | frontend-engineer | Lane: web | Depends on: T-03 | todo
+- T-07 Deploy | devops-engineer | Lane: infra | Depends on: T-01, T-02, T-03, T-04, T-05, T-06 | todo
 ```
+- T-01 and T-03 run in parallel. T-05 and T-06 run in parallel.
+- Status is the last field. Agents edit only that field of their own line.
 
 ## Format: spec `docs/tasks/T-NN.md`
 ```
@@ -80,6 +99,7 @@ T-IDs follow this order. The orchestrator runs the lowest ready T-ID, so the ord
 
 - Owner: backend-engineer
 - R-IDs: R-01
+- Lane: backend
 - Depends on: T-02
 - Stage: MVP
 

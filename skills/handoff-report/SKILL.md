@@ -12,6 +12,8 @@ description: The one format for asking another agent to act. Used by every agent
 
 ### 2. Write `handoffs/H-NNN.md`
 - NNN is the next free 3-digit number. Create `handoffs/` if it is missing.
+- Other agents may write handoffs at the same time. With Bash, reserve the number with this command. It creates the empty file and prints its ID. Then write into that file.
+  - `mkdir -p handoffs; n=1; until (set -C; : > "handoffs/H-$(printf %03d $n).md") 2>/dev/null; do n=$((n+1)); done; echo "H-$(printf %03d $n)"`
 - One problem per handoff.
 
 ### 3. Block your task if needed

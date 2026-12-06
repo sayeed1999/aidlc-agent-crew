@@ -18,7 +18,8 @@ Rules for every agent. Read this first, then your agent file, then your skills.
 - -> feature tasks: backend-engineer, ai-engineer, frontend-engineer
 - -> devops-engineer `Deploy` (`mvp` and `production` only)
 - -> qa-tester -> architect `ship-check`
-- `docs/tasks.md` is the order. The orchestrator runs the lowest ready T-ID.
+- `docs/tasks.md` is the order. The orchestrator runs the lowest ready T-ID of each lane. Tasks in different lanes run in parallel.
+- Each agent runs as a subagent with its own context. Only the orchestrator, or the architect in `build` mode, starts agents, and only when run as the main session. Subagents cannot start subagents.
 
 ## Files and owners
 - Requirements: `docs/prd.md`, `docs/stories/R-NN.md` (product-owner)
@@ -68,7 +69,7 @@ Rules for every agent. Read this first, then your agent file, then your skills.
 - Change a decision in `docs/architecture.md`. Ask the architect.
 - Commit secrets. Log passwords, tokens, or PII.
 - Use a skill that is not in your agent file.
-- Start another agent.
+- Start another agent. Exception: the orchestrator, and the architect in `build` mode.
 - End a run with a blocker that is written only in a file or a log.
 
 ## Words used everywhere
@@ -80,6 +81,8 @@ Rules for every agent. Read this first, then your agent file, then your skills.
 - Stage `MVP` builds target `mvp`, or `prototype` if the user wants a demo. Stage `PROD` builds `production`.
 - Target `prototype`: write no tests. No unit, API, or end-to-end test files, and no test tools in any manifest.
 - Target `prototype`: skip every test step and test command. Lint, types, build, and start checks still run.
+### Lane
+- `backend`, `web`, `mobile`, or `infra`: the files a task may write (`skills/task-breakdown`, Lanes).
 ### Task status
 - `todo`, then `in-progress`, then `built`, then `done`.
 - `blocked` while waiting on a handoff or a user answer.

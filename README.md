@@ -101,6 +101,15 @@ Run the agents one by one, in this order. Stage defaults to `MVP`; add a Stage o
 
 Use the call form from Start for your tool. You approve requirements and run the real deploy. Shared rules: `AGENTS.md`.
 
+### Run it automatically, with parallel work (Claude Code)
+```bash
+claude --agent orchestrator
+```
+
+- It runs each agent as a subagent with its own context, and asks you before each batch.
+- Tasks in different lanes (`backend`, `web`, `mobile`) run at the same time. Tasks in the same lane run one at a time.
+- Without the orchestrator: start `claude --agent architect`, and after the design ask it to `build`. It runs the tasks with engineer subagents, in parallel by lane.
+
 ## Run order
 ```mermaid
 flowchart LR
