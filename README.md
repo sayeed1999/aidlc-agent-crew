@@ -166,7 +166,7 @@ flowchart LR
 - Writes: `docker-compose.yml`, first `Dockerfile`s, root `.env.example` (Compose task); `docs/deploy.md` (Deploy task)
 ### qa-tester
 - Reads: PRD, finished tasks, `docs/schema.md` seed facts, the running app (started with `docker compose`)
-- Writes: `docs/smoke-test.md` (every target: actor, steps, expected result per core journey), `tests/e2e/`, `docs/test-report.md` (prototype: smoke test and report only, no test files)
+- Writes: `docs/test-plan/TP-NN.md`, `docs/smoke-test.md` (every target: actor, steps, expected result per core journey), `tests/e2e/`, `docs/test-report.md` (prototype: test plan, smoke test, and report only, no test files)
 ### architect (ship-check)
 - Reads: `docs/test-report.md`
 - Writes: `docs/ship-report.md` (`SHIP` or `BLOCK`)
