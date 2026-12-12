@@ -35,7 +35,8 @@ Examples show shape only. Never copy their content.
 - Pitch: Know what is on your shelves at any time.
 
 ## 2. Goals and non-goals
-- Goals (max 3): Keep stock counts correct; spot shortages early
+- G-01 Keep stock counts correct | Measure: the count matches the shelf in 95% of weekly spot checks
+- G-02 Spot shortages early | Measure: owners hear of a low item before it runs out, in 9 of 10 cases
 - Non-goals: Accounting; online selling
 
 ## 3. Roles
@@ -50,10 +51,19 @@ Examples show shape only. Never copy their content.
 ## 5. Key journeys
 - J-01 Set up and track stock: R-01 -> R-02
 
-## 6. Out of scope
+## 6. Quality needs
+- NFR-01 Speed: the product list opens in under 2 seconds on a shop phone
+- NFR-02 Scale: up to 20 staff in one shop use it at the same time
+- NFR-03 Privacy: staff never see purchase prices
+
+## 7. Risks
+- RISK-01 Staff skip recording sales at busy times, so counts drift | Mitigation: R-02 makes a sale take one tap
+- RISK-02 A shared phone stays signed in as the owner | Mitigation: accepted for MVP
+
+## 8. Out of scope
 - Barcode scanning
 
-## 7. Open questions
+## 9. Open questions
 - Can staff correct a wrong stock entry?
 ```
 
@@ -110,6 +120,14 @@ so that the product list matches what the shop sells.
 - Wrong: `POST /products` returns 201. Right: The product appears in the product list.
 - Wrong: A row is saved in the products table. Right: The product is still there after reopening the app.
 - Wrong: The Dashboard screen shows a toast. Right: The owner is told the product was saved.
+
+### Goals, quality needs, and risks
+- Goals: at most 3, IDs `G-NN`. Each has one Measure: a number or a yes/no a person can check after launch.
+- Quality needs: only what the notes or the user said, IDs `NFR-NN`. Areas: speed, scale, availability, privacy, accessibility, devices, languages. Product language, with a number when there is one.
+- A quality need the product clearly depends on but the notes leave open (how many users at once, what data is private): add it to Open questions. Never invent the number.
+- Risks: what could go wrong for users or the business, IDs `RISK-NN`. Each has a Mitigation: the R-ID that reduces it, or `accepted for <stage>`.
+- No tech terms here either. Wrong: p95 latency under 200 ms. Right: the list opens in under 2 seconds.
+- `NFR-NN`, `RISK-NN`, and `G-NN` follow the R-ID rules: sequential, never renumbered or reused.
 
 ### IDs and limits
 - IDs are `R-NN`, sequential across both stages. Never renumber or reuse.

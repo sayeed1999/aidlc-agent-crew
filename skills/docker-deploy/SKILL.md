@@ -71,6 +71,9 @@ Two tasks use this skill:
 - Backup: `docker compose exec db pg_dump -U <user> <db> > backup.sql`. Restore: the matching `psql` command.
 - Deploy: follow the hosting answer in `docs/architecture.md`.
 - Target `production`: add a daily backup cron line and a restore test.
+- Target `production`: add two sections.
+  - Monitoring: an outside uptime check on `GET /health` every minute that alerts the owner by email after 2 failures (any uptime service the user picks), and the command that shows the last hour's errors: `docker compose logs --since 1h <service> | grep '"level":"error"'`.
+  - Runbook: one entry per problem in the form `Symptom -> Check (command) -> Action (command)`. Cover: site down, a service unhealthy, disk full, database down or restore needed, slow responses, a failed deploy. Use the Roll back and Backup commands above. devops-engineer `ops` adds an entry for each new problem it meets.
 
 ## Healthcheck notes
 - `python:slim` has no `curl`. Use `python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"`.

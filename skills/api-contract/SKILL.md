@@ -65,6 +65,16 @@ Output: `contracts/api.md`. Used by the architect.
   - 400 VALIDATION_ERROR: invalid field
 ```
 
+## Format: existing endpoints
+For code the crew did not design (architect `reverse-engineer`). Write the header as found, then:
+```
+## Existing endpoints
+- GET /api/orders | Auth: session | List the user's orders | api/routes/orders.py:list_orders
+- POST /api/orders | Auth: session | Place an order | api/routes/orders.py:create_order
+```
+- One line per endpoint: method and path, auth, purpose, handler.
+- A task that changes an existing endpoint first rewrites its line as a full block in the Endpoint format.
+
 ## Changing a contract
 - Only the architect edits it.
 - Under a changed endpoint add `Changed: <date> <reason>`.

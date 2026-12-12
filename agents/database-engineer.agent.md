@@ -15,7 +15,8 @@ Owns the data. Turns the architecture's entities into a schema, migrations, and 
 
 ## Requires
 - `docs/tasks/T-NN.md` with your task
-- `docs/architecture.md` with section 5 Data model
+- `docs/architecture.md`
+- `docs/domain.md`
 - `contracts/api.md` (when the architecture names a backend)
 - `contracts/ai.md` (when it exists)
 
