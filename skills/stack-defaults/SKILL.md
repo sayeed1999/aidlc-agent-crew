@@ -358,7 +358,7 @@ Use it only when an approved story needs one of these. Name the R-ID.
 - Never add LangChain only to call one model.
 
 ## AI provider and model (only when a requirement needs AI)
-The architect offers these options. The user picks one (`agents/architect.agent.md`, Design step 4). Never pick it for them.
+The architect offers these options. The user picks one (`agents/architect.agent.md`, Design step 5). Never pick it for them.
 
 ### Options by target
 - `prototype`
@@ -464,7 +464,7 @@ The architect offers these options. The user picks one (`agents/architect.agent.
 - PRD platform lists `android` or `ios`: add `mobile/`.
 - Background jobs, first choice: `fastapi` uses `BackgroundTasks`; `go` uses a bounded worker pool; `django` runs short work in the request. Add Redis and a worker only if jobs must survive a restart or run outside a request. Name the R-ID.
 - Redis for live shared state (for example driver positions) or several API instances: name the R-ID.
-- `production` with a load target: add a load test that proves it.
+- `production` with a speed or scale `NFR-NN`: qa-tester proves it with a load test (`skills/e2e-test`, step 2b).
 - File uploads: a local Docker volume for `mvp`. Object storage only when more than one server runs.
 - Anything not listed here: keep the default. Do not add a tool because it is popular.
 

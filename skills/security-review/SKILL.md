@@ -44,7 +44,7 @@ Run only after `docs/test-report.md` says PASS. Output: `docs/ship-report.md`.
 - (H) The AI key and calls are in the backend only.
 - (H) No prompts or responses with PII are logged.
 - (M) The AI call has a timeout and a retry limit.
-- (H) The AI provider and model match the user-confirmed choice in `docs/architecture.md`.
+- (H) The AI provider and model match `docs/architecture.md`, and its ADR says `Decided by: user`.
 - (H) Ollama or vLLM (if used): its port is not published to the internet.
 
 ### Logging
@@ -55,6 +55,7 @@ Run only after `docs/test-report.md` says PASS. Output: `docs/ship-report.md`.
 - (M) HTTPS is set up for production (documented in `docs/deploy.md`).
 - (H) CORS is not a wildcard in the production config.
 - (H) The dependency audit shows no critical or high issues. Run `pnpm audit` and `uv run pip-audit` (or the stack's equivalent).
+- (H) Target `production`: the static scan shows no ERROR finding. Run `docker run --rm -v "$PWD:/src" semgrep/semgrep semgrep scan --config p/default --metrics off --severity ERROR /src`. A false positive goes under Accepted risks with the reason.
 
 ### Data (storage level 4)
 - (H) Every table in `docs/schema.md` exists in the migrations, and the reverse.
@@ -68,6 +69,7 @@ Run only after `docs/test-report.md` says PASS. Output: `docs/ship-report.md`.
 - (M) Image tags are pinned. No `latest`. Containers run as non-root.
 - (H) `docs/test-report.md` shows the stack started with `docker compose up`.
 - (M) Target `mvp` or `production`: `docs/deploy.md` has run, deploy, backup and restore, update, and roll back steps.
+- (M) Target `production`: `docs/deploy.md` has Monitoring and Runbook sections.
 
 ### Readiness
 - (M) The README explains how to run locally and in production.
@@ -91,6 +93,9 @@ Run only after `docs/test-report.md` says PASS. Output: `docs/ship-report.md`.
 
 ## Accepted risks
 - <check>: <issue> - Approved by user: yes (required for production)
+
+## Check after launch
+- G-01 <goal>: <its Measure> - how to read it: <where the number comes from, or "ask the users">
 ```
 
 ## MUST

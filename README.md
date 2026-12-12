@@ -1,6 +1,6 @@
 # aidlc-agent-crew
 
-Nine working agents, an orchestrator, and sixteen skills take an MVP from a one-line idea to a ship decision. This repo is the kit: role files, skill files, and shared rules. It does not contain a product.
+Nine working agents, an orchestrator, and eighteen skills take an MVP from a one-line idea to a ship decision. This repo is the kit: role files, skill files, and shared rules. It does not contain a product.
 
 ```mermaid
 flowchart TD
@@ -21,6 +21,7 @@ flowchart TD
   subgraph L3["Layer 3: skills"]
     write_prd["write-prd"]
     wireframe_html["wireframe-html"]
+    domain_model["domain-model"]
     stack_defaults["stack-defaults"]
     architecture_spec["architecture-spec"]
     api_contract["api-contract"]
@@ -46,6 +47,7 @@ flowchart TD
   orch --> qa
   po -.-> write_prd
   ux -.-> wireframe_html
+  arch -.-> domain_model
   arch -.-> stack_defaults
   arch -.-> architecture_spec
   arch -.-> api_contract
@@ -103,6 +105,34 @@ Run the agents one by one, in this order. Stage defaults to `MVP`; add a Stage o
 
 Use the call form from Start for your tool. You approve requirements and run the real deploy. Shared rules: `AGENTS.md`.
 
+#### Change an existing app
+The orchestrator sorts each new request into `new`, `feature`, `defect`, `refactor`, or `incident`, writes the path to `docs/plans/intent-NN.md`, and asks you to approve it before any agent runs.
+
+```text
+@architect Input: reverse-engineer          # once, for code the crew did not build
+@architect Input: reverse-engineer approve plan
+@product-owner <new feature notes>          # feature: then the usual run
+@architect Input: change checkout total ignores the discount   # defect or refactor
+@architect Input: change checkout total ignores the discount approve plan
+@devops-engineer Input: ops the site returns 502 since 10:00   # incident in a running app
+@devops-engineer Input: ops the site returns 502 since 10:00 approve plan
+```
+
+- `reverse-engineer` reads the code and writes `docs/architecture.md` (what exists) and a Core flows section in `README.md` (how the parts work together). You check both before anything else runs. It never changes code.
+- `change` finds the cause, plans `Fix:` or `Refactor:` tasks, and skips the product-owner. QA then checks the fix and the core flows it touches.
+- `ops` reads the logs, matches a Runbook entry in `docs/deploy.md`, and shows you the fix commands (marked `deletes data` or `downtime` where they do). Nothing changes until you approve. A new kind of problem gets a new Runbook entry. Run it where the app runs.
+
+#### Plan approvals
+Before costly work, an agent writes a plan in `docs/plans/` and stops for your approval. This happens for the architect's design, and for every task whose spec says `Plan: required` (foundation tasks, AI tasks, and large tasks; never for `prototype`). Open the plan, then run the same agent again with your answer:
+
+```text
+@architect Input: design approve plan
+@backend-engineer Input: T-02 approve plan
+@backend-engineer Input: T-02 change plan: use one service file per entity
+```
+
+The orchestrator asks you these in the chat instead.
+
 ### Run it automatically, with parallel work (Claude Code)
 ```bash
 claude --agent orchestrator
@@ -135,20 +165,21 @@ flowchart LR
 - Skip `backend-engineer` when no requirement needs an API.
 - Skip `ai-engineer` when no requirement needs AI or LLM features.
 - `devops-engineer` writes `docker-compose.yml` for every target, so `docker compose up` always starts the whole app. It writes `docs/deploy.md` for `mvp` and `production` only.
-- The next task is the lowest T-ID whose dependencies are finished.
+- Work runs in Bolts: small slices of one business area (a Unit), 1 to 3 stories each. Every Bolt is built and tested by QA. Then the crew stops and asks you to test it by hand with `docs/smoke-test.md`. Reply `go ahead` to start the next Bolt, or `problem: <what you saw>` to get it fixed inside that Bolt first. Small products are one Bolt.
+- The next task is the lowest T-ID of the current Bolt whose dependencies are finished.
 - Any agent that cannot finish returns its blockers in the RESULT block: a question for you, or a handoff to another agent. The orchestrator asks you every question.
 - On a QA `FAIL` or a ship `BLOCK`, run the agent named in the handoff, then QA again, then the ship check again.
 
 ## What each agent reads and writes
 ### product-owner
 - Reads: your idea, or `approve R-NN, ...`
-- Writes: `docs/prd.md`, `docs/stories/R-NN.md` (`DRAFT` until you approve)
+- Writes: `docs/prd.md` (goals with measures, quality needs, risks), `docs/stories/R-NN.md` (`DRAFT` until you approve)
 ### ui-ux-designer
 - Reads: approved user stories
 - Writes: `design/`
 ### architect (design)
 - Reads: approved PRD, `design/index.html`
-- Writes: `docs/architecture.md`, `contracts/api.md`, `contracts/ai.md`, `docs/tasks.md` (index), `docs/tasks/T-NN.md` (one spec per task), the project skeleton
+- Writes: `docs/domain.md` and `docs/plans/design-NN.md` (you approve both first), then `docs/adr/ADR-NN.md` (one per key decision), `docs/architecture.md`, `contracts/api.md`, `contracts/ai.md`, `docs/tasks.md` (index), `docs/tasks/T-NN.md` (one spec per task), the project skeleton
 ### database-engineer
 - Reads: its task spec, `docs/architecture.md`, `contracts/api.md`, `contracts/ai.md`
 - Writes: `docs/schema.md`, models, migrations, seed (demo data for prototypes, reference data for mvp and production)
@@ -166,17 +197,24 @@ flowchart LR
 - Writes: `docker-compose.yml`, first `Dockerfile`s, root `.env.example` (Compose task); `docs/deploy.md` (Deploy task)
 ### qa-tester
 - Reads: PRD, finished tasks, `docs/schema.md` seed facts, the running app (started with `docker compose`)
-- Writes: `docs/test-plan/TP-NN.md`, `docs/smoke-test.md` (every target: actor, steps, expected result per core journey), `tests/e2e/`, `docs/test-report.md` (prototype: test plan, smoke test, and report only, no test files)
+- Writes: `docs/test-plan/TP-NN.md` (you approve it before tests run, `mvp` and `production`), `tests/load/` (`production`), `docs/smoke-test.md` (every target: actor, steps, expected result per core journey), `tests/e2e/`, `docs/test-report.md` (prototype: test plan, smoke test, and report only, no test files)
+### architect (reverse-engineer)
+- Reads: the existing code
+- Writes: `docs/architecture.md` (`Source: reverse-engineered`), `docs/domain.md`, README Core flows, `contracts/api.md` (existing endpoints), each root's `AGENTS.md`
+### architect (change)
+- Reads: `docs/architecture.md`, README Core flows, the code the request touches
+- Writes: `docs/plans/change-NN.md` (you approve it first), `Fix:` or `Refactor:` tasks
 ### architect (ship-check)
 - Reads: `docs/test-report.md`
 - Writes: `docs/ship-report.md` (`SHIP` or `BLOCK`)
 
-Any agent may also write `handoffs/H-NNN.md`.
+Any agent may also write `handoffs/H-NNN.md`. An engineer on a `Plan: required` task writes `docs/plans/T-NN.md` first.
 
 ## Is it enough for an MVP launch?
 - Covered: requirements, screens, stack, contract, task specs, schema and seed data, backend, AI/LLM integration, frontend, Docker, end-to-end tests, security checklist, deploy steps.
 - Done by you: approving requirements, running the real deploy, DNS and domain, setting production secrets on the host, a restore test of your first backup.
-- Not covered: uptime monitoring, CI pipeline, analytics, legal pages. Add them as requirements when you need them.
+- Production only: load tests for each speed or scale need, a static security scan, and Monitoring and Runbook steps in `docs/deploy.md`. You set up the uptime service.
+- Not covered: CI pipeline, analytics, legal pages. Add them as requirements when you need them.
 
 ## Example project
 ```
@@ -185,8 +223,12 @@ docs/
   stories/R-01.md         one file per requirement
   tasks.md                task index and status
   tasks/T-01.md           one technical spec per task
+  plans/design-01.md      plans you approve before the work starts
+  plans/T-02.md
   schema.md               tables, keys, indexes, seed facts
+  domain.md               business contexts, entities, rules, events (no tech)
   architecture.md
+  adr/ADR-01.md           one file per key decision: options, choice, why
   deploy.md
   smoke-test.md           manual smoke test of the core journeys, any environment
   test-report.md

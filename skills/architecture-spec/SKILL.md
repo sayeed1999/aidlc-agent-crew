@@ -17,11 +17,13 @@ Engineers read only `docs/architecture.md`, so copy into it everything they need
 - Section 11: the services of the target from `skills/stack-defaults`, Containers.
 ### 3. Check the list
 - One stack choice per layer.
-- Data model lists entities, relations, and R-IDs only. Columns belong to `docs/schema.md`.
+- Section 5 maps every context in `docs/domain.md` to its code. Entities live in `docs/domain.md`, columns in `docs/schema.md`.
+- Every choice in ADR, Decisions has an ADR, and its line in sections 1 to 3 names it.
 - Section 11 names every service with its port, env vars, healthcheck, and start command.
 - Auth, error format, logging format, config rule are written.
+- Every NFR-NN and RISK-NN in `docs/prd.md` has its line in section 1. A need the design cannot meet goes to section 12, Limits.
 - How to run locally is written.
-### 4. Build the skeleton (first design only)
+### 4. Build the skeleton (first design only, never on reverse-engineered code)
 - Create folders, config stubs, `.env.example`.
 - Create each root's dependency manifest with the stack's base packages from `skills/stack-defaults`, plus the database driver, ORM or query tool, migration tool, and UUIDv7 package when storage is level 4.
 - Backend: the config and logging stubs of the stack (`fastapi`: `api/config.py`, `api/logger.py`; `go`: `api/config.go`, `api/logger.go`; several services: `internal/config/`, `internal/logging/`) that load and log correctly.
@@ -30,6 +32,10 @@ Engineers read only `docs/architecture.md`, so copy into it everything they need
 - `AGENTS.md` in every backend service root, `web/`, `mobile/`, each `external-services/<name>/`, `mcp-client/`, and `mcp-server/` in use: write it per Format, Project AGENTS.md.
 - Root `README.md`: write it per Format, README. Update it on later designs when a core flow changes.
 - Later designs add only what new requirements need.
+### 5. Write the ADRs
+- One `docs/adr/ADR-NN.md` per choice in ADR, Decisions, in the format under ADR below. Next free number.
+- A later design or a handoff changes a decision: write a new ADR, and set the old one `superseded by ADR-NN`. Never edit an accepted ADR's Decision.
+- Reverse-engineered code: no ADRs. Sections 1 to 3 say `found in code`.
 
 ## Format
 ```
@@ -37,22 +43,24 @@ Engineers read only `docs/architecture.md`, so copy into it everything they need
 
 ## 1. Decisions
 - Target: <prototype | mvp | production>
-- Storage level: <1-5> and why not lower
-- User answers: <question: answer>
+- Source: <design | reverse-engineered, DRAFT | reverse-engineered, APPROVED>
+- Storage level: <1-5> - ADR-NN
 - Assumptions: <list>
+- Quality needs: one line per NFR-NN in `docs/prd.md`: <NFR-NN: how the design meets it, or the T-ID that does>
+- Risks: one line per RISK-NN in `docs/prd.md`: <RISK-NN: the design choice or T-ID that reduces it, or `accepted (prd)`>
 
 ## 2. Stack
-- Backend: <choice> - <reason>
+- Backend: <choice> - ADR-NN
 - Web:
 - Mobile:
 - Database:
-- Auth:
-- AI provider: <name and model, or none> - confirmed by the user: <answer>
-- AI runtime: <direct | langgraph | langgraph+langchain, or none> - <R-IDs if not direct>
+- Auth: <choice> - ADR-NN
+- AI provider: <name and model, or none> - ADR-NN
+- AI runtime: <direct | langgraph | langgraph+langchain, or none> - ADR-NN
 - Containers and hosting:
 
 ## 3. Repo layout
-- Mode: <one service | several services, same language | several services, mixed languages> - <R-ID if not one service>
+- Mode: <one service | several services, same language | several services, mixed languages> - <ADR-NN if not one service>
 - Backend root: <folder, or one folder per service>
 - Shared code: <internal/, or none>
 - External services: <external-services/<name> per R-ID, or none>
@@ -66,8 +74,8 @@ Engineers read only `docs/architecture.md`, so copy into it everything they need
 - <install, run, test, lint, build for each root>
 
 ## 5. Data model
-- Storage level 4 only. Columns, keys, and indexes: `docs/schema.md` (database-engineer).
-- <Entity>: <one-line meaning> - R-IDs - relations (<Entity> has many <Entity>)
+- Contexts, entities, rules, and events: `docs/domain.md`. Columns, keys, and indexes: `docs/schema.md` (storage level 4, database-engineer).
+- <Context>: <backend folder or service that implements it>
 - Owner of user data: <which entity holds user_id, or none>
 
 ## 6. Auth
@@ -140,6 +148,36 @@ Engineers read only `docs/architecture.md`, so copy into it everything they need
 - Link to `docs/architecture.md` and the root `AGENTS.md`. Do not copy their rules.
 - Several services: one `AGENTS.md` per service root. Add shared code rules to the `internal/` one.
 - The owner of the root (`AGENTS.md`, Files and owners) may update Structure, Run, Config, and Conventions when a task changes them. Nobody else edits it. A change to Purpose or Stack goes to the architect by handoff.
+
+## ADR
+### Decisions
+Write an ADR for each of these. Nothing else needs one.
+- Target, storage level, auth (sign-in, accounts, roles), backend stack.
+- AI provider and model, AI runtime (when a story needs AI).
+- Repo layout other than one service, and every storage level 5 service.
+
+### Format: `docs/adr/ADR-NN.md`
+```markdown
+# ADR-03 Backend: FastAPI
+
+- Status: accepted | superseded by ADR-NN
+- Date: 2026-12-13
+- Decided by: user | architect (default from skills/stack-defaults)
+- Drivers: R-02, NFR-01, user answer "team knows Python"
+
+## Context
+Two to four lines: the need and the limits.
+
+## Options
+- FastAPI (chosen): async, typed, the team knows Python
+- Go: faster under load, but nobody on the team writes Go
+- Django: built-in admin, but more than 3 screens need no admin
+
+## Consequences
+- Background jobs need a separate worker if R-05 ships.
+```
+- Under 30 lines. One decision per file.
+- Options: the chosen one first, then every option the user was shown.
 
 ## MUST
 - Name which requirement forces any extra service (cache, queue, worker).

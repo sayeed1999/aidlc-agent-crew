@@ -9,14 +9,16 @@ Output: `docs/schema.md`, and the data-layer paths of the confirmed stack in `sk
 
 ## Steps
 ### 1. Read
-- `docs/architecture.md`: target, database engine, section 5 entities, section 8 data flow.
+- `docs/architecture.md`: target, database engine, section 8 data flow.
+- `docs/domain.md`: the entities, value objects, and rules of your task's contexts.
 - `contracts/api.md`: every field each table must serve, every list filter and sort.
 - `contracts/ai.md`: tool queries, and the RAG storage when present.
 - `docs/stories/R-NN.md` for your task's R-IDs: uniqueness, limits, deletes, ownership.
 - Existing `docs/schema.md` and migrations. Extend them. Never rewrite applied ones.
 
 ### 2. Design the tables
-- One table per entity in section 5. Apply the Naming, Keys, Columns, and Relations rules below.
+- One table per entity in `docs/domain.md`. A value object becomes columns of its owner's table, or its own table when the owner holds a list of them. Apply the Naming, Keys, Columns, and Relations rules below.
+- Enforce each domain rule the database can hold (unique, not null, check) with a constraint.
 - Map every contract field to a column, or mark it `computed` with the formula's source.
 - Write `docs/schema.md` in the Format below before writing code.
 

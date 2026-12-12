@@ -21,15 +21,27 @@ docs/
 - Only status `APPROVED`. Skip `[DEPRECATED]`.
 - Skip R-IDs already covered by a task, unless the requirement changed.
 
+### 1b. Group the stories into Bolts
+A Unit is a context in `docs/domain.md`. A Bolt is a slice of one Unit that is built, then tested by qa-tester, before the next Bolt starts.
+- One Bolt: 1 to 3 stories of one Unit that a user can try together.
+- Order: the stories of the first key journey first, `MUST` before `SHOULD`. A Bolt depends only on earlier Bolts.
+- 3 or fewer stories in this design: one Bolt.
+- B1 also holds every Foundation task and Compose. The last Bolt also holds Deploy.
+- Later designs continue the numbering. A finished Bolt gets new tasks only from the user's manual test of it.
+- A Bolt is finished when every task in it is `done`.
+
 ### 2. Create tasks in this order
-T-IDs follow this order. The orchestrator runs the lowest ready T-ID, so the order is the run order.
+T-IDs follow the Bolt order, and this order inside each Bolt. The orchestrator runs the lowest ready T-ID of the current Bolt, so the order is the run order.
 - 1. Database (storage level 4 only): `Foundation + schema and seed`. Owner `database-engineer`. Depends on `-`.
 - 2. Backend: `Foundation + core`. Depends on the database foundation task, or `-` without one.
 - 3. AI (only if `contracts/ai.md` exists): `Foundation + AI client`. Depends on the backend foundation task.
 - 4. Frontend, one per root (`web`, `mobile`): `Foundation + <root>`. Depends on `-`.
 - 5. Compose (every target): `Compose`. Owner `devops-engineer`. Depends on every foundation task.
-- 6. Feature tasks: backend, AI, and frontend, grouped by R-ID.
-- 7. Deploy (target `mvp` or `production`): `Deploy`. Owner `devops-engineer`. Depends on every other task.
+- Items 1 to 5 go in B1.
+- 6. Feature tasks of each Bolt: database, backend, AI, and frontend, grouped by R-ID.
+- 7. Deploy (target `mvp` or `production`), in the last Bolt: `Deploy`. Owner `devops-engineer`. Depends on every other task.
+- Skip a Foundation task whose root already has working code, and Compose when `docker-compose.yml` exists.
+- Existing database and no `docs/schema.md`: replace item 1 with `Schema baseline`. Owner `database-engineer`. It writes `docs/schema.md` from the existing models and migrations and changes no table.
 
 ### 3. Split feature work by owner
 - New tables or columns: one database-engineer task. Every backend or AI task that reads them depends on it.
@@ -48,22 +60,30 @@ T-IDs follow this order. The orchestrator runs the lowest ready T-ID, so the ord
 - Database: at most 5 tables.
 - At most 12 Acceptance lines. Split the task if there are more.
 
+### 4b. Set the Plan flag
+The owner writes a plan and waits for the user's approval before a `required` task (`skills/flow`, step 5).
+- Target `prototype`: `skip` for every task.
+- Otherwise `required` for every Foundation task, every ai-engineer task, and every task with more than 6 Acceptance lines.
+- Otherwise `skip`.
+
 ### 5. Write each spec
 - Use the Spec format below.
-- Reference contract entries, tables, and screens by exact name. Do not copy them.
+- Reference contract entries, domain contexts and rules, tables, and screens by exact name. Do not copy them.
 - Write Acceptance as checks a test can run: input, then exact output.
 - Resolve every open question before writing the spec. A spec has no open questions.
 
 ### 6. Write the index
-- One line per task in the Index format. Status `todo`.
+- One header per Bolt, then one line per task, in the Index format. Status `todo`.
 
 ### 7. Check coverage
 - Every approved requirement is in at least one task.
 - Every endpoint in `contracts/api.md` is in exactly one backend task.
 - Every tool in `contracts/ai.md` is in exactly one ai-engineer task.
 - Every screen in `design/` is in exactly one frontend task.
-- Every entity in `docs/architecture.md` section 5 is in exactly one database-engineer task.
+- Storage level 4: every entity in `docs/domain.md` is in exactly one database-engineer task.
 - Every task has a Lane, and every path under Build lies inside it.
+- Every spec has a Plan line set per step 4b.
+- Every task is under exactly one Bolt header, and every R-ID of the design is in exactly one Bolt.
 
 ## Lanes
 A lane is a set of files. Tasks in the same lane may touch the same files, so they run one at a time. Tasks in different lanes run in parallel.
@@ -71,26 +91,44 @@ A lane is a set of files. Tasks in the same lane may touch the same files, so th
 - `web`: `web/`. Tasks of frontend-engineer.
 - `mobile`: `mobile/`. Tasks of frontend-engineer.
 - `infra`: `docker-compose.yml`, root `.env.example`, `Caddyfile`, `docs/deploy.md`, and the first `Dockerfile` in every root. Tasks of devops-engineer.
+- Every lane: the task's own plan, `docs/plans/T-NN.md`.
 
 ### Running lanes
 These rules hold for anyone who starts agents in parallel: the orchestrator, or the architect in Build mode.
+- Run only tasks of the current Bolt: the first Bolt in `docs/tasks.md` that is not finished. The next Bolt starts after qa-tester passes this one and the user accepts it (Manual test below).
+- A handoff runs whatever Bolt its task is in.
+- A `docs/tasks.md` with no Bolt headers is one Bolt.
 - At most one task per lane at a time. Tasks in different lanes start together.
 - An `infra` task, or a task with no Lane, runs alone. Start it only when no other agent is running, and start nothing beside it.
 - At most 4 agents at once.
 - A client that cannot run agents in parallel runs one task at a time.
 
+### Manual test
+After qa-tester passes a Bolt, and before any task of the next Bolt or ship-check, the user tries it by hand.
+- Tell the user: "B<n> <Unit> passed QA. Please test it by hand: start it with `docker compose up --build`, then follow the cases in `docs/smoke-test.md`."
+- Ask with three options: `go ahead` (recommended), `problem: <what you saw>`, `stop`.
+- `go ahead`: the Bolt is accepted. The next Bolt may start.
+- `problem`: run architect with `change <what you saw> in B<n>`. The architect in Build mode switches to its own Change mode instead. Its fix tasks go into B<n>, which then runs, passes QA, and comes back to this test.
+- `stop`: start nothing. The question comes back in the next session.
+
 ## Format: index `docs/tasks.md`
 ```
 # Tasks
+## B1 Catalog: manage products | R-IDs: R-01
 - T-01 Foundation + schema and seed | database-engineer | Lane: backend | Depends on: - | todo
 - T-02 Foundation + core | backend-engineer | Lane: backend | Depends on: T-01 | todo
 - T-03 Foundation + web | frontend-engineer | Lane: web | Depends on: - | todo
 - T-04 Compose | devops-engineer | Lane: infra | Depends on: T-01, T-02, T-03 | todo
 - T-05 Products API | backend-engineer | Lane: backend | Depends on: T-02 | todo
 - T-06 Products screens (web) | frontend-engineer | Lane: web | Depends on: T-03 | todo
-- T-07 Deploy | devops-engineer | Lane: infra | Depends on: T-01, T-02, T-03, T-04, T-05, T-06 | todo
+
+## B2 Stock: record stock changes | R-IDs: R-02
+- T-07 Stock changes API | backend-engineer | Lane: backend | Depends on: T-05 | todo
+- T-08 Stock screens (web) | frontend-engineer | Lane: web | Depends on: T-06 | todo
+- T-09 Deploy | devops-engineer | Lane: infra | Depends on: T-01, T-02, T-03, T-04, T-05, T-06, T-07, T-08 | todo
 ```
-- T-01 and T-03 run in parallel. T-05 and T-06 run in parallel.
+- Header: `## B<n> <Unit>: <what the user can do> | R-IDs: <R-IDs, or -  for a refactor>`.
+- T-01 and T-03 run in parallel. T-05 and T-06 run in parallel. B2 starts after B1 passes QA.
 - Status is the last field. Agents edit only that field of their own line.
 
 ## Format: spec `docs/tasks/T-NN.md`
@@ -102,6 +140,7 @@ These rules hold for anyone who starts agents in parallel: the orchestrator, or 
 - Lane: backend
 - Depends on: T-02
 - Stage: MVP
+- Plan: skip
 
 ## Goal
 Owners can list, add, rename, reprice, and delete products through the API.

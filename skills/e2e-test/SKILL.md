@@ -7,9 +7,10 @@ description: How to pick end-to-end journeys, write minimal Playwright tests, ru
 
 ## Steps
 ### 1. Choose the tests
-- Take the key journeys (J-xx) from `docs/prd.md`. Test only `APPROVED`, non-deprecated requirements.
+- Take the key journeys (J-xx) from `docs/prd.md`. Test only `APPROVED`, non-deprecated requirements whose tasks are all finished. A journey with an unfinished step waits for a later Bolt.
 - One happy-path test per journey.
 - One happy-path check for each `MUST` or `SHOULD` requirement that no journey covers.
+- A `Fix:` or `Refactor:` task: one check per Acceptance line a user can see, and one happy-path check per README core flow it touches.
 - Targets `prototype` and `mvp`: at most 1 negative or edge case per journey. 0 is fine. Prefer 0 unless the journey is critical (login, payment).
 - Targets `prototype` and `mvp`: about 15 checks at most.
 - Target `production`: at most 1 or 2 negative cases per critical journey. Also check every acceptance criterion of the `PROD` requirements. No fixed cap.
@@ -18,9 +19,10 @@ description: How to pick end-to-end journeys, write minimal Playwright tests, ru
 ### 1b. Write the test plan
 - Run this step for every target, before step 2 and before any manual check.
 - File: `docs/test-plan/TP-NN.md`. One per run. `NN` is the next free number, starting at `001`.
-- Never edit an earlier plan. A later run writes a new one.
-- Cover every task in scope for this run.
+- Never edit an `APPROVED` plan. A later run writes a new one.
+- Cover every task in scope for this run, and every load check from step 2b.
 - Step 2 and step 3 run only what the plan lists.
+- Targets `mvp` and `production`: write it `DRAFT` and get the user's approval before step 2. Ask and apply the answer as `skills/flow`, step 5 says (`approve plan` or `change plan: <what>`). Target `prototype`: write it `APPROVED`.
 
 ### 2. Write the tests
 - Target `prototype`: write no test files (`AGENTS.md`, Target). Skip this step.
@@ -34,6 +36,13 @@ description: How to pick end-to-end journeys, write minimal Playwright tests, ru
 - Fresh test data per run (unique emails). Clean up if it is easy.
 - Prototype: read facts from the Seed facts in `docs/schema.md`. Never assume seed rows that are not listed there.
 - Mobile screens: Playwright cannot run them. Write a short manual checklist in the report for the user. Test the mobile flows' API calls instead.
+
+### 2b. Write the load tests (target `production` only)
+- One check per `NFR-NN` in `docs/prd.md` with a number for speed or scale. None: skip this step.
+- File: `tests/load/nfr-NN.js`, a k6 script. Users: the scale number. Threshold: the speed number as p95. Duration: 1 minute.
+- Hit the endpoints of the journey the NFR names, as a signed-in user when the journey needs one. Read the base URL from `__ENV.BASE_URL`.
+- Run it in step 3, after the end-to-end tests: `docker run --rm -i --add-host=host.docker.internal:host-gateway -e BASE_URL=http://host.docker.internal:<api port> grafana/k6 run - < tests/load/nfr-NN.js`.
+- A missed threshold is a FAIL. Send it to backend-engineer, or to the architect when the design cannot meet it.
 
 ### 3. Run
 - Start the stack: `docker compose up --build -d`. Wait until every service is healthy.
@@ -56,10 +65,12 @@ description: How to pick end-to-end journeys, write minimal Playwright tests, ru
 - Stage: MVP | PROD
 - Date: <date>
 - Tasks in scope: T-01, T-02
+- Status: DRAFT | APPROVED
 
 ## Checks
 - C-01 | Journey: J-01 | R-IDs: R-01 | Happy path | <one line: user action and expected result>
 - C-02 | Journey: J-01 | R-IDs: R-01 | Edge | <one line> | Why: <reason>, or `none`
+- C-03 | NFR-02 | Load | <users> users for 1 minute, p95 under <time>
 ```
 
 ## Format: docs/test-report.md
@@ -97,4 +108,4 @@ description: How to pick end-to-end journeys, write minimal Playwright tests, ru
 - Delete or skip a failing test.
 - Fix application code.
 - Add a test or check that is not in the plan.
-- Write edge-case matrices, load tests, or visual tests.
+- Write edge-case matrices or visual tests. Load tests only per step 2b.

@@ -5,7 +5,7 @@ Rules for every agent. Read this first, then your agent file, then your skills.
 ## Workflow
 - Do the one input you were given.
 - Read the `AGENTS.md` of every root you work in, after this file.
-- Follow `skills/flow` for every run: log, check input, read handoffs, work, report.
+- Follow `skills/flow` for every run: log, check input, read handoffs, plan when required, work, report.
 - Follow the Workflow in your agent file, in order. Do not invent steps.
 - Do not pick the next agent. The orchestrator does that.
 - End with the RESULT block from `skills/flow`.
@@ -18,19 +18,26 @@ Rules for every agent. Read this first, then your agent file, then your skills.
 - -> feature tasks: backend-engineer, ai-engineer, frontend-engineer
 - -> devops-engineer `Deploy` (`mvp` and `production` only)
 - -> qa-tester -> architect `ship-check`
+- Defect or refactor: architect `change` -> its tasks -> qa-tester -> architect `ship-check`. No product-owner.
+- Incident in a running app: devops-engineer `ops` -> runbook fix after the user approves it. A cause in code becomes a handoff.
+- Code the crew did not design: architect `reverse-engineer` first. The user approves its models before any other run.
+- The user approves a plan before the architect writes the design and before each `Plan: required` task (`skills/flow`, Plan).
+- Tasks run Bolt by Bolt: build every task of a Bolt, qa-tester passes it, then the next Bolt starts. Ship-check runs after the last Bolt.
 - `docs/tasks.md` is the order. The orchestrator runs the lowest ready T-ID of each lane. Tasks in different lanes run in parallel.
 - Each agent runs as a subagent with its own context. Only the orchestrator, or the architect in `build` mode, starts agents, and only when run as the main session. Subagents cannot start subagents.
 
 ## Files and owners
 - Requirements: `docs/prd.md`, `docs/stories/R-NN.md` (product-owner)
 - Screens: `design/` (ui-ux-designer)
-- Stack and architecture: `docs/architecture.md` (architect)
+- Stack and architecture: `docs/architecture.md`, `docs/adr/ADR-NN.md` (architect)
+- Domain model: `docs/domain.md` (architect)
 - Root `README.md`: core-flow diagrams and notes (architect)
 - Project `AGENTS.md` in each root (backend service, `web/`, `mobile/`, `external-services/<name>/`, `mcp-client/`, `mcp-server/`): structure, run steps, conventions. Architect creates it. The owner of the root updates Structure, Run, Config, and Conventions (`skills/architecture-spec`, Project AGENTS.md)
 - API contract: `contracts/api.md` (architect)
 - AI contract: `contracts/ai.md` (architect)
 - Task specs: `docs/tasks/T-NN.md` (architect)
 - Task index and status: `docs/tasks.md` (architect creates rows; owners and qa-tester change only Status and the `[H-NNN]` mark)
+- Plans: `docs/plans/` (the agent that runs the input writes its own plan; only the user approves it; `skills/flow`, Plan)
 - Schema: `docs/schema.md` (database-engineer)
 - Repo layout (one service, several services, `internal/`, `external-services/`, MCP): `skills/stack-defaults`, Repo layout
 - Data layer code: the data-layer paths listed in `skills/stack-defaults` (database-engineer)
@@ -82,11 +89,15 @@ Rules for every agent. Read this first, then your agent file, then your skills.
 - Target `prototype`: write no tests. No unit, API, or end-to-end test files, and no test tools in any manifest.
 - Target `prototype`: skip every test step and test command. Lint, types, build, and start checks still run.
 - Target `prototype`: qa-tester still writes `docs/test-plan/TP-NN.md` and `docs/smoke-test.md`. They are documents, not test code.
+### Unit
+- A context in `docs/domain.md`: one part of the business, loosely coupled to the others.
+### Bolt
+- A slice of one Unit (1 to 3 stories) that is built and passes QA before the next Bolt starts. A header in `docs/tasks.md` (`skills/task-breakdown`, step 1b).
 ### Lane
 - `backend`, `web`, `mobile`, or `infra`: the files a task may write (`skills/task-breakdown`, Lanes).
 ### Task status
 - `todo`, then `in-progress`, then `built`, then `done`.
-- `blocked` while waiting on a handoff or a user answer.
+- `blocked` while waiting on a handoff or a user answer. A plan waiting for approval keeps `in-progress`.
 - The owner sets `in-progress`, `built`, and `blocked`. Only qa-tester sets `done`.
 - Finished means `built` or `done`.
 

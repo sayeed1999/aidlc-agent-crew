@@ -10,11 +10,11 @@ Output: `docs/smoke-test.md`. Used by qa-tester only.
 ## Steps
 ### 1. Pick the cases
 - Run this skill for every target, `prototype` included. It writes a document, not test code.
-- Read the key journeys (J-xx) in `docs/prd.md`. Use only `APPROVED`, non-deprecated requirements.
+- Read the key journeys (J-xx) in `docs/prd.md`. Use only `APPROVED`, non-deprecated requirements whose tasks are all finished.
 - One case (`SM-NN`) per key journey. Happy path only.
 - Login exists: sign-in is `SM-01`.
 - A story uses AI: add one case that asks the AI one question and checks the answer.
-- The PRD has no journey and no user-facing requirement: skip this skill. Say so in `docs/test-report.md`.
+- No PRD, or the PRD has no journey and no user-facing requirement: skip this skill. Say so in `docs/test-report.md`.
 
 ### 2. Write the document
 - File: `docs/smoke-test.md`. One living file. Rewrite it each run so it matches the current approved journeys.
