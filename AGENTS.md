@@ -31,7 +31,7 @@ Rules for every agent. Read this first, then your agent file, then your skills.
 - Screens: `design/` (ui-ux-designer)
 - Stack and architecture: `docs/architecture.md`, `docs/adr/ADR-NN.md` (architect)
 - Domain model: `docs/domain.md` (architect)
-- Root `README.md`: core-flow diagrams and notes (architect)
+- Root `README.md`: two simple diagrams, core flows, and notes (architect)
 - Project `AGENTS.md` in each root (backend service, `web/`, `mobile/`, `external-services/<name>/`, `mcp-client/`, `mcp-server/`): structure, run steps, conventions. Architect creates it. The owner of the root updates Structure, Run, Config, and Conventions (`skills/architecture-spec`, Project AGENTS.md)
 - API contract: `contracts/api.md` (architect)
 - AI contract: `contracts/ai.md` (architect)

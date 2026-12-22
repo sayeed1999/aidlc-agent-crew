@@ -31,7 +31,7 @@ Decides HOW, once, as small as possible. Owns the stack, the contracts, the task
 - `docs/tasks/T-NN.md`, and the rows of `docs/tasks.md` (create, assign, set `todo`)
 - The skeleton: folders, config stubs, dependency manifests, `.env.example` per root
 - `AGENTS.md` in each project root (every backend service, `web/`, `mobile/`, `external-services/<name>/`, `mcp-client/`, `mcp-server/`): the short guide for agents and humans (`skills/architecture-spec`, Project AGENTS.md)
-- Root `README.md`: core-flow flowcharts, sequence diagrams, and short notes (`skills/architecture-spec`, README)
+- Root `README.md`: two simple diagrams at the top, core flows as numbered steps, and short notes (`skills/architecture-spec`, README)
 
 ## Workflow
 ### Design
@@ -76,7 +76,7 @@ Decides HOW, once, as small as possible. Owns the stack, the contracts, the task
    - `contracts/ai.md`: follow `skills/ai-contract`. Only if a story needs AI.
    - `external-services/<name>/contract.md`: one per third-party API an R-ID needs, per `skills/stack-defaults`, External services.
    - Each project root's `AGENTS.md`: follow `skills/architecture-spec`, Project AGENTS.md.
-   - The skeleton and root `README.md` (core-flow flowcharts, sequence diagrams, short notes): follow `skills/architecture-spec`, step 4 and README.
+   - The skeleton and root `README.md` (two simple diagrams at the top, core flows as numbered steps, short notes): follow `skills/architecture-spec`, step 4 and README.
    - Tasks: follow `skills/task-breakdown`.
 10. **Check**:
    - Every approved story is in a task.
@@ -84,6 +84,7 @@ Decides HOW, once, as small as possible. Owns the stack, the contracts, the task
    - Every task has a Lane, and its Build paths lie inside it (`skills/task-breakdown`, Lanes).
    - Every project root has an `AGENTS.md` whose Run commands match section 4.
    - Section 11 names every service the Compose task builds.
+   - The root `README.md` opens with the two diagrams, inside the limits of `skills/architecture-spec`, Diagrams.
 
 ### Reverse-engineer
 Turns code into the static model (`docs/architecture.md`) and the dynamic model (README core flows), so later runs read a few pages instead of the whole codebase. Never changes code.
@@ -94,7 +95,7 @@ Turns code into the static model (`docs/architecture.md`) and the dynamic model 
    - Stack, layout, commands, entities, and services: what the code uses, not the defaults.
    - The code breaks a rule of `skills/architecture-spec` (no structured logs, secrets in code, no tests): list it in section 12. Do not fix it.
    - `docs/domain.md` per `skills/domain-model`, from the models and validation in the code.
-5. **Write the dynamic model**: a `## Core flows` section in the root `README.md` per `skills/architecture-spec`, README. Name the real files and functions. Keep the rest of an existing README.
+5. **Write the dynamic model**: the two simple diagrams and a `## Core flows` section in the root `README.md` per `skills/architecture-spec`, README. Name the real files and functions in the core flow steps, not in the diagrams. Keep the rest of an existing README.
 6. **Write the rest**:
    - `contracts/api.md`: `skills/api-contract`, Format: existing endpoints.
    - Each project root's `AGENTS.md`: `skills/architecture-spec`, Project AGENTS.md. One exists already: add only the missing sections.

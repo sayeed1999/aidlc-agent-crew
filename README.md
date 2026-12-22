@@ -118,7 +118,7 @@ The orchestrator sorts each new request into `new`, `feature`, `defect`, `refact
 @devops-engineer Input: ops the site returns 502 since 10:00 approve plan
 ```
 
-- `reverse-engineer` reads the code and writes `docs/architecture.md` (what exists) and a Core flows section in `README.md` (how the parts work together). You check both before anything else runs. It never changes code.
+- `reverse-engineer` reads the code and writes `docs/architecture.md` (what exists) and adds two simple diagrams and a Core flows section to `README.md` (how the parts work together). You check both before anything else runs. It never changes code.
 - `change` finds the cause, plans `Fix:` or `Refactor:` tasks, and skips the product-owner. QA then checks the fix and the core flows it touches.
 - `ops` reads the logs, matches a Runbook entry in `docs/deploy.md`, and shows you the fix commands (marked `deletes data` or `downtime` where they do). Nothing changes until you approve. A new kind of problem gets a new Runbook entry. Run it where the app runs.
 
@@ -179,7 +179,7 @@ flowchart LR
 - Writes: `design/`
 ### architect (design)
 - Reads: approved PRD, `design/index.html`
-- Writes: `docs/domain.md` and `docs/plans/design-NN.md` (you approve both first), then `docs/adr/ADR-NN.md` (one per key decision), `docs/architecture.md`, `contracts/api.md`, `contracts/ai.md`, `docs/tasks.md` (index), `docs/tasks/T-NN.md` (one spec per task), the project skeleton
+- Writes: `docs/domain.md` and `docs/plans/design-NN.md` (you approve both first), then `docs/adr/ADR-NN.md` (one per key decision), `docs/architecture.md`, `contracts/api.md`, `contracts/ai.md`, `docs/tasks.md` (index), `docs/tasks/T-NN.md` (one spec per task), the project skeleton, the product's `README.md` (two simple diagrams, core flows, notes)
 ### database-engineer
 - Reads: its task spec, `docs/architecture.md`, `contracts/api.md`, `contracts/ai.md`
 - Writes: `docs/schema.md`, models, migrations, seed (demo data for prototypes, reference data for mvp and production)
@@ -200,7 +200,7 @@ flowchart LR
 - Writes: `docs/test-plan/TP-NN.md` (you approve it before tests run, `mvp` and `production`), `tests/load/` (`production`), `docs/smoke-test.md` (every target: actor, steps, expected result per core journey), `tests/e2e/`, `docs/test-report.md` (prototype: test plan, smoke test, and report only, no test files)
 ### architect (reverse-engineer)
 - Reads: the existing code
-- Writes: `docs/architecture.md` (`Source: reverse-engineered`), `docs/domain.md`, README Core flows, `contracts/api.md` (existing endpoints), each root's `AGENTS.md`
+- Writes: `docs/architecture.md` (`Source: reverse-engineered`), `docs/domain.md`, README diagrams and Core flows, `contracts/api.md` (existing endpoints), each root's `AGENTS.md`
 ### architect (change)
 - Reads: `docs/architecture.md`, README Core flows, the code the request touches
 - Writes: `docs/plans/change-NN.md` (you approve it first), `Fix:` or `Refactor:` tasks

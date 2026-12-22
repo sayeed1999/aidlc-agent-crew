@@ -30,7 +30,7 @@ Engineers read only `docs/architecture.md`, so copy into it everything they need
 - External services: `external-services/<name>/contract.md` per third-party API, and an empty folder for the code.
 - No Dockerfile or `docker-compose.yml`. devops-engineer writes them in the Compose task.
 - `AGENTS.md` in every backend service root, `web/`, `mobile/`, each `external-services/<name>/`, `mcp-client/`, and `mcp-server/` in use: write it per Format, Project AGENTS.md.
-- Root `README.md`: write it per Format, README. Update it on later designs when a core flow changes.
+- Root `README.md`: write it per Format, README. Update it on later designs when the main journey, a part, or a core flow changes.
 - Later designs add only what new requirements need.
 ### 5. Write the ADRs
 - One `docs/adr/ADR-NN.md` per choice in ADR, Decisions, in the format under ADR below. Next free number.
@@ -127,13 +127,48 @@ Engineers read only `docs/architecture.md`, so copy into it everything they need
 ```
 
 ## README
-- Audience: a human new to the project. Plain language.
-- Sections: what the product does (2 to 3 lines), how to run it (`docker compose up --build`), core flows, notes.
-- Core flows: the 2 to 4 flows that carry the product's value (for example sign-up, the main create action, the AI answer). Not every flow.
-- Per core flow: one Mermaid `flowchart` (steps and decisions) and one Mermaid `sequenceDiagram` (client, api, database, external services, AI) in fenced `mermaid` blocks. Add the R-IDs.
-- Flows that are a single step get no diagram.
-- Notes: 3 to 6 short points a human needs: why the stack was chosen, where data lives, auth in one line, known limits (from section 12).
-- Names in diagrams match `docs/architecture.md` and `contracts/api.md`. Keep each diagram under 15 nodes or messages.
+- Audience: a human new to the project. Plain language. They understand the product from the top of the page in one minute.
+- Sections, in this order: title, How it works (diagram 1), what the product does (2 to 3 lines), Parts (diagram 2), how to run it (`docker compose up --build`), Core flows, Notes.
+- An existing README: add How it works and Parts under the title, and a Core flows section. Keep the rest.
+
+### Diagrams
+Exactly two, both Mermaid `flowchart LR`. No other diagram in the README: no `sequenceDiagram`, `subgraph`, or styling.
+1. How it works: the main user journey, what happens after what. 3 to 6 boxes in one line. Each box is a numbered step in plain words, with no tech names.
+2. Parts: which part passes work to which. Up to 10 boxes. Each box is a real name from `docs/architecture.md`: a root, service, database, external service, or AI provider.
+- Labels: 8 words or fewer, in double quotes. No R-IDs, endpoints, or fields.
+- Solid arrow: built, or in the current design. Dotted arrow (`-.->`): planned for later. Explain the dotted arrow in one line under the diagram when you use it.
+- Over the limit: merge boxes or drop detail. Never add a third diagram. Details belong in Core flows and `docs/architecture.md`.
+
+````markdown
+# Smart Shop
+
+## How it works
+```mermaid
+flowchart LR
+    A["1. Owner asks a question"] --> B["2. App finds the stock data"]
+    B --> C["3. AI writes the answer"]
+    C --> D["4. Owner reads the answer"]
+```
+
+Smart Shop answers a shop owner's stock questions in plain language.
+
+## Parts
+```mermaid
+flowchart LR
+    WEB["web"] --> API["api"]
+    API --> DB["db"]
+    API --> AI["Ollama"]
+```
+````
+
+### Core flows
+- The 2 to 4 flows that carry the product's value (for example sign-up, the main create action, the AI answer). Not every flow.
+- Each flow: a `###` heading with its name and R-IDs, then 3 to 8 numbered steps. No diagram.
+- Each step: one line that names the part and what it does. Decisions and failures are steps too: "If the code is wrong, `api` returns `INVALID_CODE`."
+- Names match `docs/architecture.md` and `contracts/api.md`.
+
+### Notes
+- 3 to 6 short points a human needs: why the stack was chosen, where data lives, auth in one line, known limits (from section 12).
 
 ## Project AGENTS.md
 - Audience: any agent or human who works inside that one root. Under 60 lines. Plain language.
@@ -183,7 +218,7 @@ Two to four lines: the need and the limits.
 - Name which requirement forces any extra service (cache, queue, worker).
 - Default to one backend service and one database.
 - Prefer boring, well-known tools.
-- Keep the root `README.md` flow diagrams in step with the design.
+- Open the root `README.md` with the two simple diagrams, and keep them and the core flows in step with the design.
 - Keep each project `AGENTS.md` in step with section 3 and 4 of `docs/architecture.md`.
 
 ## NEVER
